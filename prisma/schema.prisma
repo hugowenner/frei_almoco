@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nome      String   @map("name")
+  email     String   @unique
+  senha     String?  @map("password")
+  is_admin  Int      @default(0) @map("is_admin")
+  criado_em DateTime @default(now()) @map("created_at")
+  
+  votos     Vote[]
+  
+  @@map("usuarios")
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  usuario_id Int     @map("user_id")
+  data      String   @map("date") // formato YYYY-MM-DD
+  refeicao  String   @map("meal_type") // 'almoco' ou 'jantar'
+  resposta  String   @map("response") // 'sim' ou 'nao'
+  criado_em DateTime @default(now()) @map("created_at")
+  
+  user      User     @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  
+  @@unique([usuario_id, data, refeicao])
+  @@map("votos")
+}
